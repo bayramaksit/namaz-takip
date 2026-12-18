@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f7a5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Namaz">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri&display=swap" rel="stylesheet">
+<title>Namaz Takip</title>
+<style>
+:root{--bg:#f7f6f2;--card:#ffffff;--text:#1f2a24;--muted:#6b766f;--accent:#1f7a5a;--accent-soft:#e6f1eb;--border:#e2e5df;--warn:#b5562b;--dot:#dfe3de;--paper:#fbf6e9;--paper-border:#e8dcc0;--ink:#2b2418;--gold:#8a6d2b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121714;--card:#1b221e;--text:#e8efe9;--muted:#8d9a92;--accent:#4fbf93;--accent-soft:#1f2d26;--border:#2a342e;--warn:#e08a5c;--dot:#2a342e;--paper:#1d1a14;--paper-border:#3a3324;--ink:#ece3cf;--gold:#c9a95a}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 24px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:1rem;margin:0 0 12px}
+button,input{font:inherit;color:var(--text)}
+button{background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:transparent}
+button.danger{color:var(--warn)}
+input[type=text],input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.muted{color:var(--muted);font-size:.85rem}
+.err{color:var(--warn);font-size:.9rem}
+.loading{color:var(--muted);text-align:center;padding:20px 0}
+[hidden]{display:none !important}
+
+/* Alt sekmeler */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+nav.tabs button{border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:.8rem;color:var(--muted)}
+nav.tabs button.active{color:var(--accent);font-weight:600}
+nav.tabs .ic{font-size:1.2rem;line-height:1}
+
+/* Takip */
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.datebar .d{font-weight:600;text-align:center;flex:1}
+.progress{height:8px;background:var(--dot);border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.progress>div{height:100%;background:var(--accent);transition:width .3s ease}
+.prayers{display:grid;gap:8px}
+.prayer{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);cursor:pointer;width:100%;text-align:left}
+.prayer .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;font-size:.8rem;color:transparent;flex-shrink:0}
+.prayer .right{display:flex;align-items:center;gap:10px}
+.prayer .time{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.prayer.done{border-color:var(--accent);background:var(--accent-soft)}
+.prayer.done .check{background:var(--accent);border-color:var(--accent);color:#fff}
+.prayer .name{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{text-align:center;padding:10px 4px;border-radius:12px;background:var(--accent-soft)}
+.stat .v{font-size:1.3rem;font-weight:700;color:var(--accent)}
+.stat .l{font-size:.75rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:4px}
+.dot{aspect-ratio:1;border-radius:4px;background:var(--dot)}
+.dot.l1{background:color-mix(in srgb,var(--accent) 35%,var(--dot))}
+.dot.l2{background:color-mix(in srgb,var(--accent) 70%,var(--dot))}
+.dot.l3{background:var(--accent)}
+.dot.today{outline:2px solid var(--text);outline-offset:1px}
+.kaza-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.kaza-row:last-child{border-bottom:none}
+.kaza-ctrl{display:flex;align-items:center;gap:8px}
+.kaza-ctrl .n{min-width:28px;text-align:center;font-weight:600}
+.kaza-ctrl button{padding:4px 10px}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* Vakitler */
+.times{display:grid;grid-template-columns:1fr auto;gap:8px 12px}
+.times .k{color:var(--muted)}
+.times .t{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.next{background:var(--accent-soft);border-radius:12px;padding:12px;text-align:center;margin-bottom:12px}
+.next .big{font-size:1.2rem;font-weight:700;color:var(--accent)}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.hint{background:var(--accent-soft);border-radius:12px;padding:12px;font-size:.9rem;margin-bottom:14px}
+
+/* Kur'an: sure listesi */
+.surah-item{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);margin-bottom:8px}
+.surah-item .n1{font-weight:600}
+.surah-item .n2{color:var(--muted);font-size:.85rem}
+.surah-item .ar{float:right;font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;font-size:1.2rem;color:var(--ink)}
+.resume{width:100%;text-align:left;margin-bottom:12px;background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Kur'an: sayfa okuma */
+#pageReader{background:var(--paper);border-color:var(--paper-border)}
+.reader-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.reader-bar .lbl{font-weight:600;text-align:center;flex:1;font-size:.95rem}
+.jump{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:12px}
+.jump input{width:110px;text-align:center}
+.font-ctrl{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:12px}
+.font-ctrl span{font-size:.85rem;color:var(--muted)}
+.page-sheet{padding:6px 2px 4px}
+.surah-head{text-align:center;border-top:1px solid var(--paper-border);border-bottom:1px solid var(--paper-border);padding:8px 0;margin:14px 0 6px;font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;font-size:1.3rem;color:var(--gold)}
+.bismillah{text-align:center;font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;font-size:calc(var(--arb-size,1.7rem) * 1.05);color:var(--ink);margin:6px 0 10px}
+.page-text{font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;font-size:var(--arb-size,1.7rem);line-height:2.5;text-align:justify;direction:rtl;color:var(--ink);text-align-last:right}
+.page-text .an{color:var(--gold);font-size:.7em;margin:0 .15em}
+.page-text .nh{opacity:.35}
+.page-foot{text-align:center;color:var(--muted);font-size:.85rem;margin-top:14px;padding-top:10px;border-top:1px dotted var(--paper-border)}
+/* Takvim */
+:root{--done:#2e9d6a;--missed:#c0392b;--none:#cfd5cf}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--done:#3fb37c;--missed:#e05a4c;--none:#3a443e}}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-title{font-weight:600;font-size:1rem}
+.cal-arrow{background:transparent;border:1px solid var(--border);border-radius:8px;width:34px;height:34px;font-size:1.1rem;color:var(--text);cursor:pointer;display:grid;place-items:center;padding:0}
+.cal-arrow:hover{border-color:var(--accent)}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.cal-week div{text-align:center;font-size:.72rem;color:var(--muted)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{aspect-ratio:1;border:1px solid var(--border);border-radius:10px;background:var(--card);display:grid;place-items:center;padding:2px;cursor:pointer}
+.cal-cell:hover{border-color:var(--accent)}
+.cal-cell.blank{border-color:transparent;background:transparent;cursor:default}
+.cal-cell.today{border-color:var(--accent)}
+.cal-cell svg{width:100%;height:100%;display:block;pointer-events:none}
+.cal-seg.none{stroke:var(--none)}
+.cal-seg.done{stroke:var(--done)}
+.cal-seg.missed{stroke:var(--missed)}
+.cal-core{fill:var(--card);stroke:none;pointer-events:none}
+.cal-num{font-weight:600;fill:var(--text);pointer-events:none}
+.cal-seg-label{font-weight:600;pointer-events:none}
+.cal-seg-label.light{fill:#ffffff}
+.cal-seg-label.dark{fill:var(--text)}
+.cal-big .cal-seg{cursor:pointer;transition:stroke .15s ease}
+.cal-big .cal-seg:hover{opacity:.85}
+.cal-legend{display:flex;justify-content:center;gap:12px;margin-top:10px;font-size:.72rem;color:var(--muted);flex-wrap:wrap}
+.cal-legend span{display:inline-flex;align-items:center;gap:5px}
+.cal-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cal-scrim{position:fixed;inset:0;background:rgba(20,28,24,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;opacity:0;transition:opacity .25s ease}
+.cal-scrim.open{opacity:1}
+.cal-sheet{background:var(--card);border:1px solid var(--border);border-radius:20px;width:100%;max-width:360px;padding:14px;transform:scale(.25);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease}
+.cal-scrim.open .cal-sheet{transform:scale(1);opacity:1}
+.cal-sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-sheet-date{font-weight:600;font-size:.95rem}
+.cal-close{background:transparent;border:1px solid var(--border);border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--text);padding:0}
+.cal-close:hover{border-color:var(--accent)}
+.cal-big{width:100%;display:block}
+.cal-sum{text-align:center;color:var(--muted);font-size:.9rem;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Namaz Takip</h1>
+  <p class="sub" id="subtitle">Vakitleri işaretle, düzenini gör.</p>
+
+  <div class="hint" id="iosHint" hidden>
+    iPhone'a kurmak için Safari'de <b>Paylaş</b> düğmesine dokun, <b>Ana Ekrana Ekle</b>'yi seç.
+    <button class="ghost" id="hintClose" style="margin-top:6px">Kapat</button>
+  </div>
+
+  <!-- TAKİP -->
+  <section id="view-takip">
+    <div class="card">
+      <div class="datebar">
+        <button class="ghost" id="prev" aria-label="Önceki gün">‹</button>
+        <div class="d" id="dateLabel"></div>
+        <button class="ghost" id="next" aria-label="Sonraki gün">›</button>
+      </div>
+      <div style="text-align:center;margin-top:8px">
+        <button id="today" class="ghost" style="font-size:.85rem">Bugüne dön</button>
+      </div>
+      <div class="progress"><div id="bar" style="width:0%"></div></div>
+      <div class="muted" id="dayLabel"></div>
+    </div>
+
+    <div class="card">
+      <h2>Vakitler</h2>
+      <div class="prayers" id="prayers"></div>
+    </div>
+
+    <div class="card">
+      <h2>Özet</h2>
+      <div class="stats">
+        <div class="stat"><div class="v" id="weekPct">0%</div><div class="l">Son 7 gün</div></div>
+        <div class="stat"><div class="v" id="monthPct">0%</div><div class="l">Son 30 gün</div></div>
+        <div class="stat"><div class="v" id="streak">0</div><div class="l">Gün serisi</div></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="muted" style="margin-bottom:6px">Son 30 gün (eski → yeni)</div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kaza namazları</h2>
+      <div id="kazaList"></div>
+      <div class="muted" id="kazaTotal" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="footer">
+        <div class="muted">Veriler bu cihazda saklanır.</div>
+        <button class="danger" id="reset">Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VAKİTLER -->
+  <section id="view-vakit" hidden>
+    <div class="card">
+      <h2>Bugünün vakitleri</h2>
+      <div class="next" id="nextBox" hidden>
+        <div class="muted">Sıradaki vakit</div>
+        <div class="big" id="nextText"></div>
+      </div>
+      <div class="times" id="times"></div>
+      <div class="muted" id="timesInfo" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Şehir</h2>
+      <div class="row">
+        <input type="text" id="cityInput" placeholder="Örn: Istanbul" aria-label="Şehir">
+        <button id="cityBtn">Kaydet</button>
+      </div>
+      <p class="muted" style="margin-bottom:0">Vakitler Diyanet hesaplama yöntemiyle, Aladhan servisinden alınır.</p>
+    </div>
+  </section>
+
+  <!-- KUR'AN -->
+  <section id="view-quran" hidden>
+    <div id="surahListView">
+      <div class="card">
+        <h2>Kur'an-ı Kerim</h2>
+        <button class="resume" id="resumeBtn" hidden></button>
+        <input type="text" id="surahSearch" placeholder="Sure ara (ad ya da numara)" aria-label="Sure ara" style="margin-bottom:12px">
+        <div id="surahList"><div class="loading">Yükleniyor…</div></div>
+        <div class="err" id="surahErr" hidden>Sure listesi yüklenemedi. İnternet bağlantını kontrol et.</div>
+      </div>
+    </div>
+
+    <div id="pageReaderView" hidden>
+      <div class="card" id="pageReader">
+        <div class="reader-bar">
+          <button class="ghost" id="backToList">← Sureler</button>
+          <div class="lbl" id="pageLabel"></div>
+          <span style="width:70px"></span>
+        </div>
+        <div class="jump">
+          <button class="ghost" id="prevPage" aria-label="Önceki sayfa">‹ Önceki</button>
+          <input type="number" id="jumpInput" min="1" max="604" placeholder="Sayfa" aria-label="Sayfaya git">
+          <button class="ghost" id="jumpBtn">Git</button>
+          <button class="ghost" id="nextPage" aria-label="Sonraki sayfa">Sonraki ›</button>
+        </div>
+        <div class="font-ctrl">
+          <button id="fontDown" aria-label="Yazıyı küçült">A−</button>
+          <span id="fontLabel">100%</span>
+          <button id="fontUp" aria-label="Yazıyı büyüt">A+</button>
+        </div>
+        <div id="pageBody"><div class="loading">Yükleniyor…</div></div>
+        <div class="err" id="readerErr" hidden>Sayfa yüklenemedi. İnternet bağlantını kontrol et.</div>
+      </div>
+    </div>
+  </section>
+  <!-- TAKVİM -->
+  <section id="view-takvim" hidden>
+    <div class="card">
+      <div class="cal-head">
+        <button class="cal-arrow" id="calPrev" aria-label="Önceki ay">‹</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button class="cal-arrow" id="calNext" aria-label="Sonraki ay">›</button>
+      </div>
+      <div class="cal-week" id="calWeek"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span><i style="background:var(--done)"></i>Kılındı</span>
+        <span><i style="background:var(--missed)"></i>Kaza</span>
+        <span><i style="background:var(--none)"></i>İşaretsiz</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="cal-scrim" id="calScrim" hidden>
+  <div class="cal-sheet" role="dialog" aria-modal="true" aria-label="Günün vakitleri">
+    <div class="cal-sheet-top">
+      <div class="cal-sheet-date" id="calSheetDate"></div>
+      <button class="cal-close" id="calClose" aria-label="Kapat">✕</button>
+    </div>
+    <svg class="cal-big" id="calBig" viewBox="0 0 300 300" aria-label="Vakit halkası"></svg>
+    <div class="cal-sum" id="calSum"></div>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Ana menü">
+  <button data-tab="takip" class="active"><span class="ic">✓</span>Takip</button>
+  <button data-tab="vakit"><span class="ic">🕒</span>Vakitler</button>
+  <button data-tab="quran"><span class="ic">📖</span>Kur'an</button>
+  <button data-tab="takvim"><span class="ic">📅</span>Takvim</button>
+</nav>
+
+<script>
+/* ---------- Ortak yardımcılar ---------- */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const isToday = d => keyOf(d) === keyOf(new Date());
+function lsGet(k, fallback) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+const toArDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+/* ---------- Sekmeler ---------- */
+const TABS = ['takip', 'vakit', 'quran', 'takvim'];
+function showTab(name) {
+  TABS.forEach(t => { $('view-' + t).hidden = t !== name; });
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  if (name === 'vakit') loadPrayerTimes();
+  if (name === 'quran') showSurahList();
+  if (name === 'takvim') renderCalGrid();
+  if (name === 'takip') renderTracker();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+/* ---------- Takip ---------- */
+const VAKITLER = [
+  { id: 'sabah', ad: 'Sabah', api: 'Fajr' },
+  { id: 'ogle', ad: 'Öğle', api: 'Dhuhr' },
+  { id: 'ikindi', ad: 'İkindi', api: 'Asr' },
+  { id: 'aksam', ad: 'Akşam', api: 'Maghrib' },
+  { id: 'yatsi', ad: 'Yatsı', api: 'Isha' }
+];
+const S = { days: {}, kaza: { sabah: 0, ogle: 0, ikindi: 0, aksam: 0, yatsi: 0 } };
+let cur = new Date(); cur.setHours(0, 0, 0, 0);
+let resetArmed = false;
+
+function loadTracker() {
+  const saved = lsGet('namazTakip', null);
+  if (saved) {
+    if (saved.days) S.days = saved.days;
+    if (saved.kaza) Object.assign(S.kaza, saved.kaza);
+  }
+}
+function saveTracker() { lsSet('namazTakip', S); }
+function dayData(k) { return S.days[k] || {}; }
+function isDoneVal(v) { return v === true || v === 'done'; }
+function doneCount(k) { const d = dayData(k); return VAKITLER.filter(v => isDoneVal(d[v.id])).length; }
+
+function toggle(id) {
+  const k = keyOf(cur);
+  if (!S.days[k]) S.days[k] = {};
+  S.days[k][id] = !S.days[k][id];
+  saveTracker(); renderTracker();
+}
+function changeKaza(id, delta) {
+  S.kaza[id] = Math.max(0, (S.kaza[id] || 0) + delta);
+  saveTracker(); renderTracker();
+}
+function streak() {
+  let n = 0;
+  let d = new Date(); d.setHours(0, 0, 0, 0);
+  if (doneCount(keyOf(d)) < 5) d = addDays(d, -1);
+  while (doneCount(keyOf(d)) === 5) { n++; d = addDays(d, -1); }
+  return n;
+}
+function rate(days) {
+  let total = 0;
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  for (let i = 0; i < days; i++) total += doneCount(keyOf(addDays(t, -i)));
+  return Math.round(total / (days * 5) * 100);
+}
+
+function renderTracker() {
+  const opts = { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' };
+  $('dateLabel').textContent = cur.toLocaleDateString('tr-TR', opts) + (isToday(cur) ? ' · Bugün' : '');
+  $('next').disabled = isToday(cur);
+
+  const d = dayData(keyOf(cur));
+  $('prayers').innerHTML = VAKITLER.map(v => `
+    <button class="prayer ${isDoneVal(d[v.id]) ? 'done' : ''}" data-id="${v.id}" aria-pressed="${isDoneVal(d[v.id])}">
+      <span class="name">${v.ad}</span>
+      <span class="right"><span class="time" data-time="${v.api}"></span><span class="check">✓</span></span>
+    </button>`).join('');
+  $('prayers').querySelectorAll('.prayer').forEach(b => b.addEventListener('click', () => toggle(b.dataset.id)));
+  fillPrayerTimesInline();
+
+  const c = doneCount(keyOf(cur));
+  $('bar').style.width = (c / 5 * 100) + '%';
+  $('dayLabel').textContent = c === 5 ? 'Bugünkü tüm vakitler tamamlandı.' : `${c} / 5 vakit işaretlendi`;
+
+  $('weekPct').textContent = rate(7) + '%';
+  $('monthPct').textContent = rate(30) + '%';
+  $('streak').textContent = streak();
+
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const cells = [];
+  for (let i = 29; i >= 0; i--) {
+    const day = addDays(t, -i);
+    const n = doneCount(keyOf(day));
+    let cls = 'dot';
+    if (n >= 5) cls += ' l3'; else if (n >= 3) cls += ' l2'; else if (n >= 1) cls += ' l1';
+    if (i === 0) cls += ' today';
+    cells.push(`<div class="${cls}" title="${keyOf(day)}: ${n}/5"></div>`);
+  }
+  $('grid').innerHTML = cells.join('');
+
+  $('kazaList').innerHTML = VAKITLER.map(v => `
+    <div class="kaza-row">
+      <span>${v.ad}</span>
+      <div class="kaza-ctrl">
+        <button data-id="${v.id}" data-d="-1" aria-label="${v.ad} kaza azalt">−</button>
+        <span class="n">${S.kaza[v.id] || 0}</span>
+        <button data-id="${v.id}" data-d="1" aria-label="${v.ad} kaza artır">+</button>
+      </div>
+    </div>`).join('');
+  $('kazaList').querySelectorAll('button').forEach(b => b.addEventListener('click', () => changeKaza(b.dataset.id, Number(b.dataset.d))));
+  const total = VAKITLER.reduce((s, v) => s + (S.kaza[v.id] || 0), 0);
+  $('kazaTotal').textContent = total === 0 ? 'Kaza borcun yok.' : `Toplam kaza borcu: ${total} vakit`;
+
+  $('reset').textContent = resetArmed ? 'Emin misin? Tekrar tıkla' : 'Sıfırla';
+}
+
+$('prev').addEventListener('click', () => { cur = addDays(cur, -1); renderTracker(); });
+$('next').addEventListener('click', () => { if (!isToday(cur)) { cur = addDays(cur, 1); renderTracker(); } });
+$('today').addEventListener('click', () => { cur = new Date(); cur.setHours(0, 0, 0, 0); renderTracker(); });
+$('reset').addEventListener('click', () => {
+  if (!resetArmed) { resetArmed = true; renderTracker(); return; }
+  S.days = {}; VAKITLER.forEach(v => S.kaza[v.id] = 0);
+  resetArmed = false; saveTracker(); renderTracker();
+});
+
+/* ---------- Vakit saatleri (Aladhan, Diyanet yöntemi = 13) ---------- */
+let timesCache = null; // { city, timings }
+async function fetchTimings(city) {
+  const k = keyOf(new Date());
+  const cached = lsGet('timesCache', null);
+  if (cached && cached.city === city && cached.date === k) return cached.timings;
+  const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Turkey&method=13`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('vakit alınamadı');
+  const j = await r.json();
+  const timings = j.data.timings;
+  lsSet('timesCache', { city, date: k, timings });
+  return timings;
+}
+function clock(s) { return (s || '').slice(0, 5); }
+function minutesOf(hhmm) { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; }
+
+function fillPrayerTimesInline() {
+  if (!timesCache || !isToday(cur)) return;
+  document.querySelectorAll('.prayer .time').forEach(el => {
+    el.textContent = clock(timesCache.timings[el.dataset.time]);
+  });
+}
+
+async function loadPrayerTimes() {
+  const city = lsGet('city', 'Istanbul');
+  $('cityInput').value = city;
+  $('times').innerHTML = '<div class="loading" style="grid-column:1/-1">Yükleniyor…</div>';
+  try {
+    const timings = await fetchTimings(city);
+    timesCache = { city, timings };
+    const rows = [
+      ['İmsak', timings.Fajr], ['Güneş', timings.Sunrise], ['Öğle', timings.Dhuhr],
+      ['İkindi', timings.Asr], ['Akşam', timings.Maghrib], ['Yatsı', timings.Isha]
+    ];
+    $('times').innerHTML = rows.map(([k, v]) => `<div class="k">${k}</div><div class="t">${clock(v)}</div>`).join('');
+    $('timesInfo').textContent = `Şehir: ${city}`;
+
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const next = [['Sabah', timings.Fajr], ['Öğle', timings.Dhuhr], ['İkindi', timings.Asr], ['Akşam', timings.Maghrib], ['Yatsı', timings.Isha]]
+      .find(([, v]) => minutesOf(clock(v)) > nowMin);
+    if (next) { $('nextBox').hidden = false; $('nextText').textContent = `${next[0]} · ${clock(next[1])}`; }
+    else { $('nextBox').hidden = true; }
+
+    fillPrayerTimesInline();
+  } catch (e) {
+    $('times').innerHTML = '';
+    $('timesInfo').innerHTML = '<span class="err">Vakitler alınamadı. İnternet bağlantını ya da şehir adını kontrol et.</span>';
+  }
+}
+$('cityBtn').addEventListener('click', () => {
+  const v = $('cityInput').value.trim();
+  if (!v) return;
+  lsSet('city', v);
+  timesCache = null;
+  loadPrayerTimes();
+});
+
+/* ---------- Kur'an: sure listesi ---------- */
+let surahs = [];
+
+async function loadSurahList() {
+  if (surahs.length) { renderSurahList(); return; }
+  $('surahErr').hidden = true;
+  try {
+    const r = await fetch('https://api.alquran.cloud/v1/surah');
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    surahs = j.data;
+    renderSurahList();
+  } catch (e) {
+    $('surahList').innerHTML = '';
+    $('surahErr').hidden = false;
+  }
+}
+function renderSurahList() {
+  const q = $('surahSearch').value.trim().toLowerCase();
+  const list = surahs.filter(s =>
+    !q || String(s.number) === q ||
+    s.englishName.toLowerCase().includes(q) ||
+    (s.englishNameTranslation || '').toLowerCase().includes(q) ||
+    s.name.includes(q));
+  $('surahList').innerHTML = list.map(s => `
+    <button class="surah-item" data-n="${s.number}">
+      <span class="ar">${s.name}</span>
+      <div class="n1">${s.number}. ${s.englishName}</div>
+      <div class="n2">${s.englishNameTranslation} · ${s.numberOfAyahs} ayet</div>
+    </button>`).join('') || '<div class="muted">Sonuç yok.</div>';
+  $('surahList').querySelectorAll('.surah-item').forEach(b =>
+    b.addEventListener('click', () => openSurahAt(Number(b.dataset.n))));
+}
+$('surahSearch').addEventListener('input', renderSurahList);
+
+function showSurahList() {
+  $('pageReaderView').hidden = true;
+  $('surahListView').hidden = false;
+  const last = lsGet('lastPage', null);
+  $('resumeBtn').hidden = !last;
+  if (last) $('resumeBtn').textContent = `Kaldığın yer: Sayfa ${last}`;
+  loadSurahList();
+}
+$('resumeBtn').addEventListener('click', () => { const p = lsGet('lastPage', 1); openPage(p); });
+
+// Sure, başladığı sayfadan açılır: sure uç noktasındaki ilk ayetin sayfası
+async function openSurahAt(n) {
+  $('surahList').querySelectorAll('.surah-item').forEach(b => b.disabled = true);
+  try {
+    const r = await fetch(`https://api.alquran.cloud/v1/surah/${n}`);
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    openPage(j.data.ayahs[0].page);
+  } catch (e) {
+    $('surahErr').hidden = false;
+  } finally {
+    $('surahList').querySelectorAll('.surah-item').forEach(b => b.disabled = false);
+  }
+}
+
+/* ---------- Kur'an: sayfa okuma (Medine 604 sayfa) ---------- */
+const PAGE_COUNT = 604;
+let currentPage = 1;
+
+async function openPage(p) {
+  currentPage = Math.min(PAGE_COUNT, Math.max(1, Number(p) || 1));
+  lsSet('lastPage', currentPage);
+  $('surahListView').hidden = true;
+  $('pageReaderView').hidden = false;
+  window.scrollTo(0, 0);
+  $('pageLabel').textContent = `Sayfa ${currentPage} / ${PAGE_COUNT}`;
+  $('jumpInput').value = '';
+  $('prevPage').disabled = currentPage <= 1;
+  $('nextPage').disabled = currentPage >= PAGE_COUNT;
+  $('readerErr').hidden = true;
+  $('pageBody').innerHTML = '<div class="loading">Yükleniyor…</div>';
+
+  try {
+    const r = await fetch(`https://api.alquran.cloud/v1/page/${currentPage}/quran-uthmani`);
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    const ayahs = j.data.ayahs;
+    const tz = await loadTanzil();
+    if (tz) ayahs.forEach(a => {
+      const t = tz[a.surah.number + ':' + a.numberInSurah];
+      if (t) a.text = t;
+    });
+    $('pageBody').innerHTML = renderPage(ayahs);
+  } catch (e) {
+    $('pageBody').innerHTML = '';
+    $('readerErr').hidden = false;
+  }
+}
+
+// Sayfadaki ayetleri mushaf düzeninde akan metin olarak dizer.
+// Her surenin ilk ayetinde sure başlığı, uygun surelerde besmele gösterilir.
+// Kur'an metni: tanzil.net Uthmani metni (quran-uthmani.txt, satır biçimi: sure|ayet|metin).
+// Dosya yoksa null döner ve metin API'den alınır.
+let tanzilMap = undefined;
+async function loadTanzil() {
+  if (tanzilMap !== undefined) return tanzilMap;
+  try {
+    const r = await fetch('quran-uthmani.txt');
+    if (!r.ok) throw new Error();
+    const map = {};
+    (await r.text()).split('\n').forEach(line => {
+      const parts = line.split('|');
+      if (parts.length >= 3) map[parts[0].trim() + ':' + parts[1].trim()] = parts.slice(2).join('|').trim();
+    });
+    tanzilMap = map;
+  } catch (e) {
+    tanzilMap = null;
+  }
+  return tanzilMap;
+}
+
+// Hareke (harekeli harf) işareti taşımayan Arapça harfleri soluk gösterir.
+// Harf, ardından gelen hareke/işaretlerle birlikte ele alınır.
+function faintBareLetters(text) {
+  return text.replace(/([\u0621-\u064A\u0671-\u06D3])([\u064B-\u065F\u0670\u06D6-\u06ED]*)/g,
+    (m, base, marks) => marks ? m : `<span class="nh">${base}</span>`);
+}
+
+function renderPage(ayahs) {
+  let html = '';
+  let open = false;
+  const openBlock = () => { if (!open) { html += '<div class="page-text">'; open = true; } };
+  const closeBlock = () => { if (open) { html += '</div>'; open = false; } };
+
+  ayahs.forEach(a => {
+    if (a.numberInSurah === 1) {
+      closeBlock();
+      html += `<div class="surah-head">سُورَةُ ${a.surah.name}</div>`;
+      if (a.surah.number !== 1 && a.surah.number !== 9) {
+        html += '<div class="bismillah">بِسْمِ ٱللّٰهِ ٱلرَّحْمٰنِ ٱلرَّحِيمِ</div>';
+      }
+    }
+    openBlock();
+    html += `${faintBareLetters(a.text)} <span class="an">﴿${toArDigits(a.numberInSurah)}﴾</span> `;
+  });
+  closeBlock();
+
+  const first = ayahs[0];
+  html += `<div class="page-foot">${first.surah.englishName} · Sayfa ${currentPage}<br>` +
+    `<span style="font-size:.75rem">Metin: <a href="https://tanzil.net" target="_blank" rel="noopener" style="color:inherit">Tanzil</a> (CC BY 3.0)</span></div>`;
+  return html;
+}
+
+function goPage(p) { openPage(p); }
+$('prevPage').addEventListener('click', () => { if (currentPage > 1) goPage(currentPage - 1); });
+$('nextPage').addEventListener('click', () => { if (currentPage < PAGE_COUNT) goPage(currentPage + 1); });
+$('jumpBtn').addEventListener('click', () => {
+  const p = parseInt($('jumpInput').value, 10);
+  if (p >= 1 && p <= PAGE_COUNT) goPage(p);
+});
+$('jumpInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('jumpBtn').click(); });
+$('backToList').addEventListener('click', showSurahList);
+
+/* Yazı boyutu (0.8 – 1.8 arası, varsayılan 1) */
+let fontScale = lsGet('fontScale', 1);
+function applyFont() {
+  document.documentElement.style.setProperty('--arb-size', (1.7 * fontScale).toFixed(2) + 'rem');
+  $('fontLabel').textContent = Math.round(fontScale * 100) + '%';
+  lsSet('fontScale', fontScale);
+}
+function changeFont(delta) {
+  fontScale = Math.min(1.8, Math.max(0.8, Math.round((fontScale + delta) * 10) / 10));
+  applyFont();
+}
+$('fontDown').addEventListener('click', () => changeFont(-0.1));
+$('fontUp').addEventListener('click', () => changeFont(0.1));
+applyFont();
+
+/* ---------- iOS kurulum ipucu ---------- */
+(function iosHint() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isIOS && !standalone && !lsGet('hintDismissed', false)) $('iosHint').hidden = false;
+  $('hintClose').addEventListener('click', () => { $('iosHint').hidden = true; lsSet('hintDismissed', true); });
+})();
+
+/* ---------- Takvim ---------- */
+// Halka yönü: İkindi üstte, saat yönünde Akşam, Yatsı, Sabah, Öğle.
+const CAL_ORDER = ['ikindi', 'aksam', 'yatsi', 'sabah', 'ogle'];
+const CAL_STATES = ['none', 'done', 'missed'];
+const CAL_GUNLER = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+const CAL_GUNLER_UZUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const CAL_GAP = 6;
+const CAL_MINI = { vb: 44, cx: 22, R: 19, sw: 6, coreR: 12, numSize: 10, labels: false };
+const CAL_BIG = { vb: 300, cx: 150, R: 110, sw: 56, coreR: 56, numSize: 40, labels: true, labelSize: 15 };
+let calView = new Date(); calView.setDate(1); calView.setHours(0, 0, 0, 0);
+let calOpen = null;
+const calName = id => (VAKITLER.find(v => v.id === id) || { ad: id }).ad;
+
+// Durum, takip ekranıyla aynı kayıttan okunur (true ve 'done' kılındı, 'missed' kaza).
+function calState(key, id) {
+  const v = (S.days[key] || {})[id];
+  if (v === true || v === 'done') return 'done';
+  if (v === 'missed') return 'missed';
+  return 'none';
+}
+
+function calCycle(key, id) {
+  if (!S.days[key]) S.days[key] = {};
+  const next = CAL_STATES[(CAL_STATES.indexOf(calState(key, id)) + 1) % CAL_STATES.length];
+  if (next === 'none') delete S.days[key][id]; else S.days[key][id] = next;
+  if (Object.keys(S.days[key]).length === 0) delete S.days[key];
+  saveTracker();
+  renderCalGrid();
+  if (calOpen) renderCalBig();
+  renderTracker();
+}
+
+// Parçanın yolu. i = 0 üstte ortalanır (-90°).
+function calArc(cx, R, i) {
+  const a0 = -90 - 36 + i * 72 + CAL_GAP / 2;
+  const a1 = a0 + 72 - CAL_GAP;
+  const rad = a => a * Math.PI / 180;
+  const x0 = cx + R * Math.cos(rad(a0)), y0 = cx + R * Math.sin(rad(a0));
+  const x1 = cx + R * Math.cos(rad(a1)), y1 = cx + R * Math.sin(rad(a1));
+  return `M${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
+}
+
+function calRing(o, key, dayNum, interactive) {
+  const parts = CAL_ORDER.map((id, i) => {
+    const s = calState(key, id);
+    const word = s === 'done' ? 'kılındı' : s === 'missed' ? 'kaza' : 'işaretsiz';
+    const name = calName(id);
+    const path = `<path class="cal-seg ${s}" data-key="${key}" data-id="${id}" d="${calArc(o.cx, o.R, i)}" fill="none" stroke-width="${o.sw}"${interactive ? ' tabindex="0" role="button"' : ''} aria-label="${name}: ${word}"/>`;
+    let label = '';
+    if (o.labels) {
+      const mid = (-90 + i * 72) * Math.PI / 180;
+      const lx = o.cx + o.R * Math.cos(mid);
+      const ly = o.cx + o.R * Math.sin(mid) + o.labelSize * 0.35;
+      label = `<text class="cal-seg-label ${s === 'none' ? 'dark' : 'light'}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="${o.labelSize}" text-anchor="middle">${name}</text>`;
+    }
+    return path + label;
+  }).join('');
+  return parts + `<circle class="cal-core" cx="${o.cx}" cy="${o.cx}" r="${o.coreR}"/>` +
+    `<text class="cal-num" x="${o.cx}" y="${o.cx}" dy=".35em" text-anchor="middle" font-size="${o.numSize}">${dayNum}</text>`;
+}
+
+function renderCalGrid() {
+  $('calTitle').textContent = AYLAR[calView.getMonth()] + ' ' + calView.getFullYear();
+  $('calWeek').innerHTML = CAL_GUNLER.map(g => `<div>${g}</div>`).join('');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const y = calView.getFullYear(), m = calView.getMonth();
+  const days = new Date(y, m + 1, 0).getDate();
+  const lead = (calView.getDay() + 6) % 7; // Pazartesi'den başlat
+  let html = '';
+  for (let i = 0; i < lead; i++) html += '<div class="cal-cell blank"></div>';
+  for (let d = 1; d <= days; d++) {
+    const key = keyOf(new Date(y, m, d));
+    const isToday = key === keyOf(today);
+    html += `<div class="cal-cell${isToday ? ' today' : ''}" data-key="${key}" role="button" tabindex="0" aria-label="${d} ${AYLAR[m]}">` +
+      `<svg viewBox="0 0 44 44" aria-hidden="true">${calRing({ ...CAL_MINI }, key, d, false)}</svg></div>`;
+  }
+  $('calGrid').innerHTML = html;
+}
+
+function renderCalBig() {
+  if (!calOpen) return;
+  const [y, m, d] = calOpen.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  $('calSheetDate').textContent = `${d} ${AYLAR[m - 1]} ${y}, ${CAL_GUNLER_UZUN[date.getDay()]}`;
+  $('calBig').innerHTML = calRing({ ...CAL_BIG }, calOpen, d, true);
+  const vals = CAL_ORDER.map(id => calState(calOpen, id));
+  const done = vals.filter(s => s === 'done').length;
+  const missed = vals.filter(s => s === 'missed').length;
+  $('calSum').textContent = `${done} kılındı · ${missed} kaza · ${5 - done - missed} işaretsiz`;
+}
+
+function openCalDay(key) {
+  calOpen = key;
+  renderCalBig();
+  const sc = $('calScrim');
+  sc.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => sc.classList.add('open')));
+  $('calClose').focus();
+}
+function closeCalDay() {
+  const sc = $('calScrim');
+  sc.classList.remove('open');
+  calOpen = null;
+  setTimeout(() => { if (!calOpen) sc.hidden = true; }, 280);
+}
+
+$('calGrid').addEventListener('click', e => {
+  const c = e.target.closest('.cal-cell[data-key]');
+  if (c) openCalDay(c.dataset.key);
+});
+$('calGrid').addEventListener('keydown', e => {
+  const c = e.target.closest('.cal-cell[data-key]');
+  if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCalDay(c.dataset.key); }
+});
+$('calBig').addEventListener('click', e => {
+  const s = e.target.closest('.cal-seg');
+  if (s) calCycle(s.dataset.key, s.dataset.id);
+});
+$('calBig').addEventListener('keydown', e => {
+  const s = e.target.closest('.cal-seg');
+  if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); calCycle(s.dataset.key, s.dataset.id); }
+});
+$('calClose').addEventListener('click', closeCalDay);
+$('calScrim').addEventListener('click', e => { if (e.target.id === 'calScrim') closeCalDay(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && calOpen) closeCalDay(); });
+$('calPrev').addEventListener('click', () => { calView = new Date(calView.getFullYear(), calView.getMonth() - 1, 1); renderCalGrid(); });
+$('calNext').addEventListener('click', () => { calView = new Date(calView.getFullYear(), calView.getMonth() + 1, 1); renderCalGrid(); });
+
+/* ---------- Başlangıç ---------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+loadTracker();
+renderTracker();
+fetchTimings(lsGet('city', 'Istanbul')).then(t => {
+  timesCache = { city: lsGet('city', 'Istanbul'), timings: t };
+  fillPrayerTimesInline();
+}).catch(() => {});
+showTab('takip');
+</script>
+</body>
+</html>
