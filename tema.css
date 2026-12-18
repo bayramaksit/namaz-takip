@@ -1,0 +1,244 @@
+/* Namaz Takip teması
+   Kavram: sakin bir kâğıt üzerinde lacivert mürekkep. Süslemesiz, kartsız, kenarlıksız
+   düzen. Tek belirgin öğe, vakit halkaları. Etkileşim rengi çini mavisi.
+   Renkler: kâğıt, mürekkep, çini (etkileşim), çam (kılındı), nar (kaza), taş (işaretsiz).
+   Yazı tipi: Newsreader (Latin ve Türkçe), Arapça metin için Amiri Quran. */
+
+:root {
+  --bg: #ecebe4;          /* kâğıt */
+  --surface: #f6f5ef;     /* açık yüzey */
+  --ink: #1c2638;         /* lacivert mürekkep */
+  --ink-soft: #5d6575;    /* ikincil metin */
+  --line: #cdd0c6;        /* taş çizgi */
+  --accent: #2a5f73;      /* çini mavisi */
+  --accent-soft: #dfe6e5;
+  --done: #2f7d5b;        /* çam yeşili: kılındı */
+  --missed: #b8432f;      /* nar kırmızısı: kaza */
+  --none: #c3c6bc;        /* taş gri: işaretsiz */
+  --dot: #dcdfd6;
+  --font: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --arabic: "Amiri Quran", "Amiri", "Traditional Arabic", serif;
+
+  /* Eski değişken adlarının eşlemesi */
+  --card: var(--surface);
+  --text: var(--ink);
+  --muted: var(--ink-soft);
+  --border: var(--line);
+  --warn: var(--missed);
+  --paper: var(--surface);
+  --paper-border: var(--line);
+  --gold: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141923;
+    --surface: #1b2230;
+    --ink: #e7e4d9;
+    --ink-soft: #9ba3b0;
+    --line: #2e3747;
+    --accent: #86b8c8;
+    --accent-soft: #1f2c36;
+    --done: #4fae86;
+    --missed: #e27a64;
+    --none: #3b4352;
+    --dot: #2a3140;
+  }
+}
+
+/* Genel */
+body {
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--ink);
+}
+h1 { font-weight: 500; font-size: 2rem; letter-spacing: -0.01em; margin: 10px 0 2px; }
+.sub { font-style: italic; color: var(--ink-soft); font-size: 1rem; margin-bottom: 22px; }
+.card { background: transparent; border: 0; border-radius: 0; padding: 0 0 30px; margin: 0 0 4px; }
+.card h2 { font-weight: 500; font-size: 1.1rem; margin: 0 0 14px; }
+.muted { color: var(--ink-soft); font-size: .85rem; font-style: italic; }
+.err { color: var(--missed); font-size: .9rem; font-style: italic; }
+.loading { color: var(--ink-soft); font-style: italic; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Düğmeler ve girişler: kenarlık çizgisi, köşe neredeyse yok */
+button {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 7px 12px;
+  color: var(--ink);
+  font-family: var(--font);
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .35; }
+button.ghost { border-color: transparent; }
+button.ghost:hover { color: var(--accent); }
+button.danger { color: var(--missed); }
+input[type=text], input[type=number] {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 8px 2px;
+  font-family: var(--font);
+}
+input:focus { outline: none; border-bottom-color: var(--accent); }
+
+/* Alt menü: ikon yok, etkin sekmenin altında çini çizgisi */
+nav.tabs { background: var(--bg); border-top: 1px solid var(--line); }
+nav.tabs button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: .9rem;
+  padding: 8px 4px 6px;
+}
+nav.tabs button:hover { color: var(--ink); border-color: transparent; }
+nav.tabs button.active { color: var(--ink); font-weight: 500; box-shadow: inset 0 2px 0 var(--accent); }
+nav.tabs .ic { display: none; }
+
+/* Takip */
+.datebar .d { font-weight: 500; font-size: 1.1rem; }
+.progress { height: 2px; background: var(--dot); border-radius: 0; margin: 14px 0 8px; }
+.progress > div { background: var(--done); }
+.prayers { gap: 0; }
+.prayer {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 2px;
+}
+.prayer:hover { border-color: var(--line); }
+.prayer .check { border-radius: 2px; border-width: 1px; }
+.prayer.done { background: transparent; border-color: var(--line); }
+.prayer.done .check { background: var(--done); border-color: var(--done); }
+.prayer .name { font-weight: 500; }
+.prayer .time { font-variant-numeric: lining-nums tabular-nums; font-style: italic; }
+.stats { gap: 18px; }
+.stat { background: transparent; border-radius: 0; padding: 6px 0; text-align: left; }
+.stat .v { color: var(--ink); font-size: 1.9rem; font-weight: 400; }
+.stat .l { color: var(--ink-soft); font-size: .8rem; }
+.grid { gap: 4px; }
+.dot { border-radius: 2px; }
+.dot.today { outline-color: var(--ink); }
+.kaza-row { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.kaza-ctrl .n { font-variant-numeric: lining-nums tabular-nums; }
+.kaza-ctrl button { padding: 2px 10px; }
+.footer .muted { font-style: italic; }
+
+/* Vakitler */
+.times .k { color: var(--ink-soft); }
+.times .t { font-variant-numeric: lining-nums tabular-nums; }
+.next { background: transparent; border-left: 2px solid var(--accent); border-radius: 0; padding: 4px 12px; text-align: left; margin-bottom: 14px; }
+.next .big { color: var(--ink); font-weight: 500; font-size: 1.3rem; }
+.hint { background: transparent; border-left: 2px solid var(--accent); border-radius: 0; padding: 4px 12px; font-size: .9rem; }
+
+/* Kur'an: sure listesi */
+.surah-item {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 2px;
+}
+.surah-item:hover { border-color: var(--line); color: var(--accent); }
+.surah-item .n1 { font-weight: 500; }
+.surah-item .n2 { font-style: italic; }
+.surah-item .ar { font-family: var(--arabic); font-size: 1.25rem; color: var(--ink); }
+.resume { background: var(--accent); color: var(--surface); border-color: var(--accent); border-radius: 2px; }
+.resume:hover { color: var(--surface); }
+
+/* Kur'an: sayfa okuma. Sayfa, mushaf gibi kâğıt yüzeyde. */
+#pageReader { background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 18px 16px 22px; }
+.reader-bar .lbl { font-weight: 500; font-size: 1rem; }
+.font-ctrl span { font-style: italic; }
+.surah-head {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-family: var(--arabic);
+}
+.bismillah { color: var(--ink); font-family: var(--arabic); }
+.page-text { color: var(--ink); }
+.page-text .an { color: var(--accent); font-family: var(--arabic); }
+.page-text .nh { opacity: .3; }
+.page-foot { font-family: var(--font); font-style: italic; color: var(--ink-soft); border-top: 1px solid var(--line); }
+.page-foot a { color: var(--accent); }
+
+/* Takvim */
+.cal-head { margin-bottom: 14px; }
+.cal-title { font-weight: 500; font-size: 1.2rem; }
+.cal-arrow {
+  border: 0;
+  background: transparent;
+  width: 34px;
+  height: 34px;
+  font-size: 1.35rem;
+  color: var(--ink);
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.cal-arrow:hover { color: var(--accent); border: 0; }
+.cal-week div { font-size: .75rem; color: var(--ink-soft); font-style: italic; }
+.cal-grid { gap: 5px; }
+.cal-cell {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 2px;
+}
+.cal-cell:hover { border-color: var(--accent); }
+.cal-cell.blank { border: 0; background: transparent; }
+.cal-cell.today { border-color: var(--ink); }
+.cal-core { fill: var(--surface); }
+.cal-num { font-family: var(--font); font-weight: 500; fill: var(--ink); }
+.cal-seg-label { font-family: var(--font); font-style: italic; font-weight: 500; }
+.cal-legend { font-style: italic; color: var(--ink-soft); }
+.cal-scrim { background: rgba(22, 30, 42, .42); }
+.cal-sheet { background: var(--surface); border: 0; border-radius: 2px; box-shadow: 0 1px 0 var(--line); }
+.cal-sheet-date { font-weight: 500; font-size: 1.05rem; }
+.cal-sum { font-style: italic; }
+.cal-close { border: 0; color: var(--ink-soft); }
+.cal-close:hover { color: var(--accent); }
+
+/* Ayarlar formu */
+.form-row { margin-bottom: 14px; }
+.form-row label { display: block; font-size: .8rem; color: var(--ink-soft); font-style: italic; margin-bottom: 2px; }
+
+/* Alt menü, altı sekmeye sığsın */
+nav.tabs button { font-size: .78rem; }
+
+/* Ana sayfa: yarım daire zaman çizelgesi */
+.arc { position: relative; width: min(92vw, 380px); aspect-ratio: 200 / 110; margin: 16px auto 28px; }
+.arc-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.am {
+  position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--line); display: grid; place-items: center;
+}
+.am svg { width: 18px; height: 18px; stroke: var(--ink-soft); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.am.current { border-color: var(--accent); }
+.am.current svg { stroke: var(--accent); }
+.vlist { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center; }
+.vcol .vl-name { font-size: .8rem; font-style: italic; color: var(--ink-soft); }
+.vcol .vl-time { font-size: .95rem; margin-top: 2px; font-variant-numeric: lining-nums tabular-nums; }
+.vcol.current .vl-name, .vcol.current .vl-time { color: var(--accent); font-weight: 500; }
+
+/* Açılır menüler (ayarlar) */
+select {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 8px 2px;
+}
+select:focus { outline: none; border-bottom-color: var(--accent); }
