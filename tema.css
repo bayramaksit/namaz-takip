@@ -242,3 +242,16 @@ select {
   padding: 8px 2px;
 }
 select:focus { outline: none; border-bottom-color: var(--accent); }
+
+/* Giriş ekranı */
+.auth-gate {
+  position: fixed; inset: 0; z-index: 30; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto;
+}
+.auth-box { width: 100%; max-width: 340px; }
+.auth-box h1 { margin-bottom: 6px; }
+input[type=email], input[type=password] {
+  width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 8px 2px; font-family: var(--font); font-size: 1rem; color: var(--ink);
+}
+input[type=email]:focus, input[type=password]:focus { outline: none; border-bottom-color: var(--accent); }

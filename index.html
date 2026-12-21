@@ -231,6 +231,11 @@ nav.tabs .ic{font-size:1.2rem;line-height:1}
   <!-- AYARLAR -->
   <section id="view-ayarlar" hidden>
     <div class="card">
+      <h2>Hesap</h2>
+      <div class="muted" id="accountInfo" style="margin-bottom:12px"></div>
+      <button id="logoutBtn" class="danger">Çıkış yap</button>
+    </div>
+    <div class="card">
       <h2>Konum</h2>
       <div class="muted" id="setCurrent" style="margin-bottom:12px"></div>
       <button id="geoBtn">Cihaz konumumu kullan</button>
@@ -293,6 +298,20 @@ nav.tabs .ic{font-size:1.2rem;line-height:1}
   </div>
 </div>
 
+<div class="auth-gate" id="authGate">
+  <div class="auth-box">
+    <h1>Namaz Takip</h1>
+    <p class="sub">Kayıtların hesabına bağlı olarak saklanır. Giriş yap ya da yeni hesap oluştur.</p>
+    <div class="form-row"><label for="authEmail">E-posta</label><input type="email" id="authEmail" autocomplete="email"></div>
+    <div class="form-row"><label for="authPass">Şifre</label><input type="password" id="authPass" autocomplete="current-password"></div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button id="authLogin">Giriş yap</button>
+      <button id="authRegister" class="ghost">Hesap oluştur</button>
+    </div>
+    <div class="muted" id="authMsg" style="margin-top:12px"></div>
+  </div>
+</div>
+
 <nav class="tabs" aria-label="Ana menü">
   <button data-tab="anasayfa"><span class="ic">🕋</span>Ana sayfa</button>
   <button data-tab="takip" class="active"><span class="ic">✓</span>Takip</button>
@@ -346,7 +365,7 @@ function loadTracker() {
     if (saved.kaza) Object.assign(S.kaza, saved.kaza);
   }
 }
-function saveTracker() { lsSet('namazTakip', S); }
+function saveTracker() { lsSet('namazTakip', S); if (window.cloud) window.cloud.push(); }
 function dayData(k) { return S.days[k] || {}; }
 function isDoneVal(v) { return v === true || v === 'done'; }
 function doneCount(k) { const d = dayData(k); return VAKITLER.filter(v => isDoneVal(d[v.id])).length; }
@@ -465,7 +484,7 @@ function getLoc() {
   }
   return { ...DEFAULT_LOC };
 }
-function setLoc(loc) { lsSet('konum', loc); timesCache = null; }
+function setLoc(loc) { lsSet('konum', loc); timesCache = null; if (window.cloud) window.cloud.push(); }
 
 function locLabel(loc) {
   if (loc.mode === 'geo') return 'Cihaz konumu';
@@ -987,6 +1006,55 @@ function tickHome() {
   if (dot) { dot.setAttribute('cx', x.toFixed(2)); dot.setAttribute('cy', y.toFixed(2)); }
 }
 
+/* ---------- Hesap (Firebase) ---------- */
+const AUTH_ERRORS = {
+  'auth/invalid-credential': 'E-posta ya da şifre hatalı.',
+  'auth/wrong-password': 'E-posta ya da şifre hatalı.',
+  'auth/user-not-found': 'Bu e-posta ile hesap bulunamadı.',
+  'auth/invalid-email': 'E-posta adresi geçersiz.',
+  'auth/email-already-in-use': 'Bu e-posta ile zaten bir hesap var.',
+  'auth/weak-password': 'Şifre en az 6 karakter olmalı.',
+  'auth/network-request-failed': 'Bağlantı kurulamadı.',
+  'auth/too-many-requests': 'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.'
+};
+
+async function authAction(kind) {
+  const email = $('authEmail').value.trim();
+  const pass = $('authPass').value;
+  if (!window.cloud) { $('authMsg').textContent = 'Bağlantı hazır değil.'; return; }
+  if (!email || !pass) { $('authMsg').textContent = 'E-posta ve şifre gerekli.'; return; }
+  $('authMsg').textContent = 'Bekleniyor…';
+  try {
+    if (kind === 'login') await window.cloud.login(email, pass);
+    else await window.cloud.register(email, pass);
+  } catch (err) {
+    $('authMsg').textContent = AUTH_ERRORS[err.code] || err.message || 'Bir hata oluştu.';
+  }
+}
+$('authLogin').addEventListener('click', () => authAction('login'));
+$('authRegister').addEventListener('click', () => authAction('register'));
+$('authPass').addEventListener('keydown', e => { if (e.key === 'Enter') authAction('login'); });
+$('logoutBtn').addEventListener('click', () => { if (window.cloud) window.cloud.logout(); });
+
+window.addEventListener('cloud-ready', e => {
+  $('authGate').hidden = true;
+  $('authMsg').textContent = '';
+  $('accountInfo').textContent = 'Giriş yapılan hesap: ' + e.detail.email;
+});
+window.addEventListener('cloud-out', () => {
+  $('authGate').hidden = false;
+  $('authPass').value = '';
+  $('accountInfo').textContent = '';
+});
+window.addEventListener('cloud-error', e => { $('authMsg').textContent = e.detail; });
+window.addEventListener('cloud-pulled', () => {
+  loadTracker();
+  renderTracker();
+  updateHome();
+  renderSettings();
+  loadTimesSilently();
+});
+
 /* ---------- Başlangıç ---------- */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -1000,5 +1068,6 @@ renderTracker();
 loadTimesSilently();
 showTab('anasayfa');
 </script>
+<script type="module" src="firebase-sync.js"></script>
 </body>
 </html>

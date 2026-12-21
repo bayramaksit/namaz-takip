@@ -1,5 +1,5 @@
 // Sürüm: index.html veya başka bir dosya değiştiğinde bu sürüm numarasını artır.
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'namaz-' + VERSION;
 const RUNTIME = 'namaz-runtime-' + VERSION;
 const ASSETS = [
@@ -9,7 +9,9 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './tema.css'
+  './tema.css',
+  './firebase-config.js',
+  './firebase-sync.js'
 ];
 const API_HOSTS = ['api.alquran.cloud', 'api.aladhan.com'];
 
