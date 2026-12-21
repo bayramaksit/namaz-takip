@@ -158,11 +158,21 @@ nav.tabs .ic{font-size:1.2rem;line-height:1}
 
   <!-- ANA SAYFA -->
   <section id="view-anasayfa" hidden>
+    <div class="top-a">
+      <div class="a-dates"><span id="hmMiladi"></span><span id="hmHijri"></span></div>
+      <div class="a-loc" id="hmLoc"></div>
+      <div class="a-now">
+        <div class="lbl">Şu an</div>
+        <div class="name" id="hmCur"></div>
+        <div class="count" id="hmCount">--:--:--</div>
+        <div class="clbl" id="hmCountLbl"></div>
+      </div>
+      <div class="a-strip" id="hmStrip"></div>
+    </div>
     <div class="arc" id="arc">
       <svg class="arc-svg" id="arcSvg" viewBox="0 0 200 110" aria-hidden="true"></svg>
       <div id="arcIcons"></div>
     </div>
-    <div class="vlist" id="vlist"></div>
 
     <div class="card">
       <div class="datebar">
@@ -508,12 +518,16 @@ async function fetchTimes(loc) {
   const today = keyOf(new Date());
   const cacheKey = loc.mode === 'geo' ? `geo:${loc.lat},${loc.lng}` : `man:${loc.country}|${loc.city}`;
   const cached = lsGet('timesCache', null);
-  if (cached && cached.key === cacheKey && cached.date === today) return cached.timings;
+  if (cached && cached.key === cacheKey && cached.date === today && cached.hijri) {
+    hijriInfo = cached.hijri;
+    return cached.timings;
+  }
   const r = await fetch(locUrl(loc));
   if (!r.ok) throw new Error('vakit alınamadı');
   const j = await r.json();
   const timings = j.data.timings;
-  lsSet('timesCache', { key: cacheKey, date: today, timings });
+  hijriInfo = (j.data.date && j.data.date.hijri) || null;
+  lsSet('timesCache', { key: cacheKey, date: today, timings, hijri: hijriInfo });
   return timings;
 }
 
@@ -933,6 +947,8 @@ const HOME_ICONS = {
 const ARC_CX = 100, ARC_CY = 100, ARC_R = 90;
 let homeBuilt = false;
 let homeLastCur = null;
+let hijriInfo = null;
+const HIJRI_AY = ['Muharrem', 'Safer', 'Rebiülevvel', 'Rebiülahir', 'Cemaziyelevvel', 'Cemaziyelahir', 'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'];
 
 function todayAt(hhmm, dayOffset) {
   const [h, m] = hhmm.split(':').map(Number);
@@ -950,7 +966,9 @@ function homeState() {
   let cur = null;
   all.forEach(p => { if (p.at <= now) cur = p; });
   if (!cur) cur = all[all.length - 1];
-  return { now, cur, all };
+  let next = all.find(p => p.at > now);
+  if (!next) next = { ...all[0], at: todayAt(all[0].time, 1) }; // yatsıdan sonra: yarının imsakı
+  return { now, cur, next, all };
 }
 
 // Dakikayı yarım dairenin üzerindeki noktaya çevirir. 00:00 solda, 12:00 üstte, 24:00 sağda.
@@ -967,6 +985,7 @@ function buildHome() {
 
 function updateHome() {
   buildHome();
+  const now = new Date();
   const st = homeState();
   homeLastCur = st.cur.ad;
 
@@ -986,12 +1005,17 @@ function updateHome() {
     return `<div class="am${p.ad === st.cur.ad ? ' current' : ''}" style="left:${(x / 2).toFixed(2)}%;top:${(y / 110 * 100).toFixed(2)}%" title="${p.ad}">${HOME_ICONS[p.ico]}</div>`;
   }).join('');
 
-  // Alt sıra: isim ve altında saat
-  $('vlist').innerHTML = st.all.map(p => `
-    <div class="vcol${p.ad === st.cur.ad ? ' current' : ''}">
-      <div class="vl-name">${p.ad}</div>
-      <div class="vl-time">${p.time}</div>
-    </div>`).join('');
+  // Üst bilgiler: miladi ve hicri tarih, konum, şu anki vakit
+  $('hmMiladi').textContent = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+  $('hmHijri').textContent = hijriInfo
+    ? `${parseInt(hijriInfo.day, 10)} ${HIJRI_AY[hijriInfo.month.number - 1]} ${hijriInfo.year}`
+    : '';
+  $('hmLoc').textContent = locLabel(getLoc());
+  $('hmCur').textContent = st.cur.ad;
+
+  // Vakit şeridi
+  $('hmStrip').innerHTML = st.all.map(p => `
+    <div class="${p.ad === st.cur.ad ? 'on' : ''}">${p.ad}<span>${p.time}</span></div>`).join('');
 
   tickHome();
 }
@@ -1000,6 +1024,11 @@ function updateHome() {
 function tickHome() {
   const st = homeState();
   if (st.cur.ad !== homeLastCur) { updateHome(); return; }
+  const diff = st.next.at - st.now;
+  if (diff <= 0) { updateHome(); return; }
+  const secs = Math.floor(diff / 1000);
+  $('hmCount').textContent = `${pad(Math.floor(secs / 3600))}:${pad(Math.floor((secs % 3600) / 60))}:${pad(secs % 60)}`;
+  $('hmCountLbl').textContent = `${st.next.ad} vaktine kalan süre`;
   const nowMin = st.now.getHours() * 60 + st.now.getMinutes() + st.now.getSeconds() / 60;
   const [x, y] = arcPoint(ARC_R, nowMin);
   const dot = document.getElementById('nowDot');

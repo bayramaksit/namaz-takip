@@ -255,3 +255,22 @@ input[type=email], input[type=password] {
   border-radius: 0; padding: 8px 2px; font-family: var(--font); font-size: 1rem; color: var(--ink);
 }
 input[type=email]:focus, input[type=password]:focus { outline: none; border-bottom-color: var(--accent); }
+
+/* Ana sayfa üst bölüm (seçenek A: üst şerit) */
+.top-a { margin-bottom: 18px; }
+.top-a .a-dates { display: flex; justify-content: space-between; gap: 10px; font-size: .92rem; flex-wrap: wrap; }
+.top-a .a-dates span:first-child { font-weight: 500; }
+.top-a .a-loc { font-size: .85rem; color: var(--ink-soft); font-style: italic; text-align: center; margin-top: 4px; }
+.top-a .a-now { text-align: center; margin: 22px 0 18px; }
+.top-a .a-now .lbl { font-size: .8rem; font-style: italic; color: var(--ink-soft); }
+.top-a .a-now .name { font-size: 2.2rem; font-weight: 500; line-height: 1.1; margin: 4px 0; }
+.top-a .a-now .count { font-size: 1.8rem; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
+.top-a .a-now .clbl { font-size: .8rem; font-style: italic; color: var(--ink-soft); }
+.top-a .a-strip {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center;
+  border-top: 1px solid var(--line); padding-top: 10px;
+}
+.top-a .a-strip div { font-size: .72rem; font-style: italic; color: var(--ink-soft); }
+.top-a .a-strip span { display: block; font-size: .92rem; font-style: normal; color: var(--ink); margin-top: 2px; font-variant-numeric: lining-nums tabular-nums; }
+.top-a .a-strip .on { color: var(--accent); }
+.top-a .a-strip .on span { font-weight: 500; }
