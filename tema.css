@@ -274,3 +274,20 @@ input[type=email]:focus, input[type=password]:focus { outline: none; border-bott
 .top-a .a-strip span { display: block; font-size: .92rem; font-style: normal; color: var(--ink); margin-top: 2px; font-variant-numeric: lining-nums tabular-nums; }
 .top-a .a-strip .on { color: var(--accent); }
 .top-a .a-strip .on span { font-weight: 500; }
+
+/* Üst bilgi: konum satırı ve kıble düğmesi */
+.a-loc-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+.qibla-btn {
+  background: transparent; border: 1px solid var(--line); border-radius: 50%;
+  width: 32px; height: 32px; padding: 0; display: grid; place-items: center; color: var(--accent);
+}
+.qibla-btn:hover { border-color: var(--accent); color: var(--accent); }
+.qibla-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+.qibla-dial { width: 220px; max-width: 80%; display: block; margin: 8px auto 4px; }
+
+/* Şu anki namaz kartı */
+.np-card .np-name { font-size: 1.5rem; font-weight: 500; margin-bottom: 4px; }
+.np-card .muted { margin-bottom: 8px; }
+.np-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.np-btn { flex: 1; min-width: 140px; padding: 12px; font-size: 1rem; }
+.np-btn.done, .np-btn.done:hover { background: var(--done); border-color: var(--done); color: #fff; }
