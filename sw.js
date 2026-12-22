@@ -1,5 +1,5 @@
 // Sürüm: index.html veya başka bir dosya değiştiğinde bu sürüm numarasını artır.
-const VERSION = 'v15';
+const VERSION = 'v18';
 const CACHE = 'namaz-' + VERSION;
 const RUNTIME = 'namaz-runtime-' + VERSION;
 const ASSETS = [
@@ -66,4 +66,29 @@ self.addEventListener('fetch', event => {
       }).catch(() => caches.match(req).then(c => c || caches.match('./index.html')))
     );
   }
+});
+
+// Web Push: vakit bildirimi göster
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(data.title || 'Namaz vakti', {
+    body: data.body || '',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: data.tag || 'vakit',
+    data: { url: data.url || './' }
+  }));
+});
+
+// Bildirime dokununca uygulamayı aç ya da öne getir
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) { if ('focus' in c) return c.focus(); }
+      return self.clients.openWindow(url);
+    })
+  );
 });
