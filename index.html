@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri&family=Scheherazade+New&family=Noto+Naskh+Arabic&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
 <title>Namaz Takip</title>
 <style>
 :root{--bg:#f7f6f2;--card:#ffffff;--text:#1f2a24;--muted:#6b766f;--accent:#1f7a5a;--accent-soft:#e6f1eb;--border:#e2e5df;--warn:#b5562b;--dot:#dfe3de;--paper:#fbf6e9;--paper-border:#e8dcc0;--ink:#2b2418;--gold:#8a6d2b}
@@ -288,6 +288,28 @@ nav.tabs .ic{font-size:1.2rem;line-height:1}
           <button id="fontDown" aria-label="Yazıyı küçült">A−</button>
           <span id="fontLabel">100%</span>
           <button id="fontUp" aria-label="Yazıyı büyüt">A+</button>
+          <button class="ghost" id="styleBtn">Görünüm</button>
+        </div>
+        <div id="stylePanel" class="style-panel" hidden>
+          <div class="form-row"><label for="qFont">Yazı tipi</label>
+            <select id="qFont">
+              <option value="amiri-quran">Amiri Quran</option>
+              <option value="scheherazade">Scheherazade New</option>
+              <option value="noto">Noto Naskh Arabic</option>
+              <option value="amiri">Amiri</option>
+            </select></div>
+          <div class="form-row"><label for="qTheme">Sayfa rengi</label>
+            <select id="qTheme">
+              <option value="kagit">Kâğıt</option>
+              <option value="beyaz">Beyaz</option>
+              <option value="gece">Gece</option>
+            </select></div>
+          <div class="form-row"><label for="qLh">Satır aralığı</label>
+            <select id="qLh">
+              <option value="normal">Normal</option>
+              <option value="genis">Geniş</option>
+            </select></div>
+          <label class="check-row"><input type="checkbox" id="qFaint"> Harekesiz harfleri soluk göster</label>
         </div>
         <div id="pageBody"><div class="loading">Yükleniyor…</div></div>
         <div class="err" id="readerErr" hidden>Sayfa yüklenemedi. İnternet bağlantını kontrol et.</div>
@@ -751,6 +773,27 @@ function changeFont(delta) {
   applyFont();
 }
 $('fontDown').addEventListener('click', () => changeFont(-0.1));
+
+/* Kur'an görünüm ayarları (yazı tipi, sayfa rengi, satır aralığı, soluk harfler) */
+let qStyle = Object.assign({ font: 'amiri-quran', theme: 'kagit', lh: 'normal', faint: true }, lsGet('kuranStil', {}));
+function applyQStyle() {
+  const r = $('pageReader');
+  r.dataset.font = qStyle.font;
+  r.dataset.theme = qStyle.theme;
+  r.dataset.lh = qStyle.lh;
+  r.dataset.faint = qStyle.faint ? 'on' : 'off';
+  $('qFont').value = qStyle.font;
+  $('qTheme').value = qStyle.theme;
+  $('qLh').value = qStyle.lh;
+  $('qFaint').checked = qStyle.faint;
+  lsSet('kuranStil', qStyle);
+}
+$('qFont').addEventListener('change', e => { qStyle.font = e.target.value; applyQStyle(); });
+$('qTheme').addEventListener('change', e => { qStyle.theme = e.target.value; applyQStyle(); });
+$('qLh').addEventListener('change', e => { qStyle.lh = e.target.value; applyQStyle(); });
+$('qFaint').addEventListener('change', e => { qStyle.faint = e.target.checked; applyQStyle(); });
+$('styleBtn').addEventListener('click', () => { $('stylePanel').hidden = !$('stylePanel').hidden; });
+applyQStyle();
 $('fontUp').addEventListener('click', () => changeFont(0.1));
 applyFont();
 

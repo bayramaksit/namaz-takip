@@ -291,3 +291,20 @@ input[type=email]:focus, input[type=password]:focus { outline: none; border-bott
 .np-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .np-btn { flex: 1; min-width: 140px; padding: 12px; font-size: 1rem; }
 .np-btn.done, .np-btn.done:hover { background: var(--done); border-color: var(--done); color: #fff; }
+
+/* Kur'an sayfa görünümü: yazı tipi, sayfa rengi, satır aralığı, soluk harfler */
+#pageReader { --q-font: "Amiri Quran", "Amiri", serif; }
+#pageReader[data-font="amiri-quran"] { --q-font: "Amiri Quran", "Amiri", serif; }
+#pageReader[data-font="scheherazade"] { --q-font: "Scheherazade New", serif; }
+#pageReader[data-font="noto"] { --q-font: "Noto Naskh Arabic", serif; }
+#pageReader[data-font="amiri"] { --q-font: "Amiri", serif; }
+#pageReader .page-text, #pageReader .bismillah, #pageReader .surah-head { font-family: var(--q-font); }
+#pageReader[data-lh="normal"] .page-text { line-height: 2.5; }
+#pageReader[data-lh="genis"] .page-text { line-height: 3.1; }
+#pageReader[data-theme="kagit"] { background: #fbf8ef; --ink: #2b2418; }
+#pageReader[data-theme="beyaz"] { background: #ffffff; --ink: #111111; }
+#pageReader[data-theme="gece"] { background: #171c28; --ink: #e6e1d0; --accent: #c9a95a; --line: #2e3747; }
+#pageReader[data-faint="off"] .page-text .nh { opacity: 1; }
+.style-panel { border: 1px solid var(--line); border-radius: 4px; padding: 12px; margin-bottom: 12px; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: .9rem; margin-top: 4px; }
+.check-row input { width: auto; }

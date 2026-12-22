@@ -1,5 +1,5 @@
 // Sürüm: index.html veya başka bir dosya değiştiğinde bu sürüm numarasını artır.
-const VERSION = 'v19';
+const VERSION = 'v20';
 const CACHE = 'namaz-' + VERSION;
 const RUNTIME = 'namaz-runtime-' + VERSION;
 const ASSETS = [
