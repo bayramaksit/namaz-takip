@@ -688,11 +688,6 @@ async function openPage(p) {
 
   try {
     const ayahs = await getPageAyahs(currentPage);
-    const tz = await loadTanzil();
-    if (tz) ayahs.forEach(a => {
-      const t = tz[a.surah.number + ':' + a.numberInSurah];
-      if (t) a.text = t;
-    });
     $('pageBody').innerHTML = renderPage(ayahs);
   } catch (e) {
     $('pageBody').innerHTML = '';
@@ -702,26 +697,6 @@ async function openPage(p) {
 
 // Sayfadaki ayetleri mushaf düzeninde akan metin olarak dizer.
 // Her surenin ilk ayetinde sure başlığı, uygun surelerde besmele gösterilir.
-// Kur'an metni: tanzil.net Uthmani metni (quran-uthmani.txt, satır biçimi: sure|ayet|metin).
-// Dosya yoksa null döner ve metin API'den alınır.
-let tanzilMap = undefined;
-async function loadTanzil() {
-  if (tanzilMap !== undefined) return tanzilMap;
-  try {
-    const r = await fetch('quran-uthmani.txt');
-    if (!r.ok) throw new Error();
-    const map = {};
-    (await r.text()).split('\n').forEach(line => {
-      const parts = line.split('|');
-      if (parts.length >= 3) map[parts[0].trim() + ':' + parts[1].trim()] = parts.slice(2).join('|').trim();
-    });
-    tanzilMap = map;
-  } catch (e) {
-    tanzilMap = null;
-  }
-  return tanzilMap;
-}
-
 // Hareke (harekeli harf) işareti taşımayan Arapça harfleri soluk gösterir.
 // Harf, ardından gelen hareke/işaretlerle birlikte ele alınır.
 function faintBareLetters(text) {
@@ -750,7 +725,7 @@ function renderPage(ayahs) {
 
   const first = ayahs[0];
   html += `<div class="page-foot">${first.surah.englishName}, sayfa ${currentPage}<br>` +
-    `<span style="font-size:.75rem">Metin: <a href="https://tanzil.net" target="_blank" rel="noopener" style="color:inherit">Tanzil</a> (CC BY 3.0)</span></div>`;
+    `<span style="font-size:.75rem">Metin kaynağı: alquran.cloud</span></div>`;
   return html;
 }
 
